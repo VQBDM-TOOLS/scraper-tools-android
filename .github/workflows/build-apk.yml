@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -26,12 +27,26 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Find Android project
+        id: project
+        shell: bash
+        run: |
+          PROJECT_DIR=$(dirname "$(find . -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)")
+
+          if [ "$PROJECT_DIR" = "." ] && [ ! -f settings.gradle ] && [ ! -f settings.gradle.kts ]; then
+            echo "Android Gradle project not found"
+            exit 1
+          fi
+
+          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "Project directory: $PROJECT_DIR"
+
       - name: Build APK
-        working-directory: ScraperTools-Android-GitHub-Package
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon -p "${{ steps.project.outputs.dir }}" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ScraperTools-Android-preview
-          path: ScraperTools-Android-GitHub-Package/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/*.apk"
+          if-no-files-found: error
