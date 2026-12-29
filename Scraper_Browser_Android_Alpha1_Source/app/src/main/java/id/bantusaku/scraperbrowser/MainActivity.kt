@@ -85,7 +85,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(16, 24, 39))
         }
         address = EditText(this).apply {
-            singleLine = true
+            setSingleLine(true)
             textSize = 14f
             hint = "Masukkan alamat website"
             setTextColor(Color.WHITE)
